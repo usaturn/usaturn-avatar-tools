@@ -74,7 +74,8 @@ namespace Usaturn.EditorTools.Resonite
             busy = true;
             try
             {
-                var status = await RunHelper("check");
+                var restore = action == "restore";
+                var status = await RunHelper(restore ? "check-restore" : "check");
                 if (automatic)
                 {
                     if (status == "Ready" || status == "Interrupted" || status == "InvalidBackup" ||
@@ -83,9 +84,8 @@ namespace Usaturn.EditorTools.Resonite
                     return;
                 }
 
-                var restore = action == "restore";
                 if ((action == "apply" && status == "Ready") ||
-                    (restore && (status == "Applied" || status == "Interrupted" || status == "AppliedChanged")))
+                    (restore && (status == "Applied" || status == "Interrupted")))
                 {
                     var prompt = restore
                         ? $"配布時の DLL と PDB に戻します。\n復元元  {Backup}\n旧版のビルドエラーが再発することがあります。"
@@ -121,7 +121,7 @@ namespace Usaturn.EditorTools.Resonite
             "InvalidBackup" => $"バックアップを確認できません。{Backup} を確認するか、Resonite support を再インストールしてください。",
             "UnsupportedUnity" => "Unity 2022.3.22f1 以外は未検証です。適用できません。",
             "UnsupportedPackage" => "Resonite support 0.0.49 以外は未検証です。適用できません。",
-            "UnsupportedEngine" => "対応する Resonite 2026.12.24.1224 が見つかりません。必要に応じて USATURN_RESONITE_PATH を設定してください。",
+            "UnsupportedEngine" => "Steam の起動先に対応する Resonite 2026.12.24.1224 が見つかりません。Steam のインストール先とバージョンを確認してください。",
             "UnknownFiles" => "DLL または PDB が配布時のファイルと異なります。変更しません。",
             "Missing" => "プロジェクト直下の Packages に導入した Resonite support のみ対応します。",
             _ => throw new InvalidDataException("診断結果を読み取れません。")
@@ -138,7 +138,7 @@ namespace Usaturn.EditorTools.Resonite
             var helper = HelperPath();
             var unity = Application.unityVersion;
             var dotnet = ResoniteSleeveGravity.FindDotnet();
-            var engine = action == "restore" ? null : ResoniteSleeveGravity.FindResonite();
+            var engine = action == "check" || action == "apply" ? PuppeteerInstallation.Find() : null;
             return Task.Run(() => RunProcess(dotnet, helper, action, root, engine ?? "-", unity));
         }
 

@@ -24,8 +24,8 @@ internal static class Program
     {
         try
         {
-            if (args.Length != 4 || args[0] is not ("check" or "apply" or "restore"))
-                throw new ArgumentException("Expected check|apply|restore, project, Resonite directory and Unity version.");
+            if (args.Length != 4 || args[0] is not ("check" or "check-restore" or "apply" or "restore"))
+                throw new ArgumentException("Expected check|check-restore|apply|restore, project, Resonite directory and Unity version.");
             Console.WriteLine(Run(args[0], Path.GetFullPath(args[1]), args[2], args[3]));
             return 0;
         }
@@ -112,7 +112,7 @@ internal static class Program
         if (!File.Exists(dll)) return "UnknownFiles";
         // Serialize write operations across Editor instances. Diagnostics never
         // create a lock file or alter the package.
-        using var exclusion = action == "check" ? null :
+        using var exclusion = action is "check" or "check-restore" ? null :
             new FileStream(Local(root, ".usaturn-puppeteer.lock"), FileMode.CreateNew, FileAccess.Write,
                 FileShare.None, 1, FileOptions.DeleteOnClose);
         var binary = File.ReadAllBytes(dll);
@@ -135,13 +135,14 @@ internal static class Program
             if (action != "restore")
             {
                 if (current != (Patched, PatchedSymbols)) return "Interrupted";
+                if (action == "check-restore") return "Applied";
                 return unity == UnityVersion && LoadEngine(engine, out _, out _) ? "Applied" : "AppliedChanged";
             }
             ReplacePair(File.ReadAllBytes(oldDll), File.ReadAllBytes(oldPdb), (Original, Symbols));
             return "Restored";
         }
 
-        if (action == "restore") return "Original";
+        if (action is "restore" or "check-restore") return "Original";
         if (unity != UnityVersion) return "UnsupportedUnity";
         if (!LoadEngine(engine, out var assets, out var cecil)) return "UnsupportedEngine";
         if (Directory.Exists(backup) && !ValidBackup()) return "InvalidBackup";

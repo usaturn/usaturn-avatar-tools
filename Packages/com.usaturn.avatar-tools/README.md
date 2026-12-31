@@ -30,6 +30,8 @@ Resonite 向けの変換中に `MissingMethodException` で `MeshX.AddBlendShape
 
 対象は配布版の Windows 版 Unity 2022.3.22f1、Modular Avatar の Resonite support 0.0.49、Steam 版 Resonite 2026.12.24.1224 の組み合わせです。.NET 11 ランタイムが必要です。Resonite support をプロジェクトの `Packages` 直下に導入してください。共有キャッシュやリンク先は変更しません。
 
+診断と適用には、Resonite support の Launcher が Steam の登録情報から選ぶインストール先を使います。袖の補正用の `USATURN_RESONITE_PATH` は使いません。復元には Resonite 本体は不要です。
+
 1. **Tools → Usaturn Avatar Tools → Resonite → 互換性をチェック** で状態を確認します。Unity の起動時も自動で診断します。自動で修正を適用することはありません。
 2. 修正が必要と表示されたら、ビルドとパッケージの更新を止めて **Puppeteer 互換修正を適用** を選びます。確認後、このプロジェクトの `Packages/nadena.dev.modular-avatar.resonite/ResoPuppet~` にある `Puppeteer.dll` と `Puppeteer.pdb` を置き換えます。Steam 側のファイルは変更しません。
 3. 通常どおり Resonite 向けにビルドします。適用済みの状態で再度修正する必要はありません。

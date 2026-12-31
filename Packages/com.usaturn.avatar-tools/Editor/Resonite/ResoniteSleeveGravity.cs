@@ -114,7 +114,7 @@ namespace Usaturn.EditorTools.Resonite
             }
         }
 
-        internal static string FindResonite()
+        private static string FindResonite()
         {
             var alternate = Environment.GetEnvironmentVariable("USATURN_RESONITE_PATH");
             if (IsResonite(alternate)) return alternate;

@@ -23,8 +23,33 @@ function Invoke-Check([string]$action, [string]$expected, [string]$engine = $Res
     $result = & dotnet exec --runtimeconfig "$root/patcher.runtimeconfig.json" "$root/patcher.dll" $action $root $engine $unity
     if ($LASTEXITCODE -or $result -ne $expected) { throw "$action expected $expected, got $result ($LASTEXITCODE)" }
 }
+function Test-SteamInstallation {
+    $source = Join-Path $PSScriptRoot '../../Packages/com.usaturn.avatar-tools/Editor/Resonite/Compatibility/PuppeteerInstallation.cs'
+    $probe = @'
+public static class SteamProbe
+{
+    public static string Resolve(string path) => Usaturn.EditorTools.Resonite.PuppeteerInstallation.Resolve(path);
+}
+'@
+    Add-Type -TypeDefinition ((Get-Content -Raw -LiteralPath $source) + [Environment]::NewLine + $probe) -CompilerOptions '/define:UNITY_EDITOR_WIN,USATURN_RESONITE_SUPPORT'
+    $steam = New-Item -ItemType Directory -Path "$root/steamapps"
+    $first = Join-Path $root 'old'
+    $second = Join-Path $root 'live'
+    New-Item -ItemType Directory -Path "$first/steamapps/common/Resonite","$second/steamapps" | Out-Null
+    $first,$second | ForEach-Object { '"path" "' + $_.Replace('\','\\') + '"' } |
+        Set-Content -LiteralPath (Join-Path $steam 'libraryfolders.vdf')
+    Set-Content -LiteralPath "$second/steamapps/appmanifest_2519830.acf" -Value '"installdir" "Resonite live"'
+    if ([SteamProbe]::Resolve($root) -ne (Join-Path $second 'steamapps/common/Resonite live')) {
+        throw 'Expected the registered installation, ignoring the old copy'
+    }
+    Set-Content -LiteralPath "$first/steamapps/appmanifest_2519830.acf" -Value '"installdir" "Resonite"'
+    if ([SteamProbe]::Resolve($root) -ne (Join-Path $first 'steamapps/common/Resonite')) {
+        throw 'Expected the first registered installation in Steam library order'
+    }
+}
 try {
     New-Item -ItemType Directory -Path $target | Out-Null
+    Test-SteamInstallation
     Copy-Item -LiteralPath $Patcher -Destination "$root/patcher.dll"
     '{"runtimeOptions":{"tfm":"net11.0","framework":{"name":"Microsoft.NETCore.App","version":"11.0.0"}}}' |
         Set-Content -LiteralPath "$root/patcher.runtimeconfig.json"
@@ -33,6 +58,7 @@ try {
     }
     $json = '{"name":"nadena.dev.modular-avatar.resonite","version":"0.0.49"}'
     Set-Content -LiteralPath $manifest -Value $json
+    Invoke-Check check-restore Original
     Invoke-Check check Ready
     $redirect = Join-Path $root 'UserSettings'
     $other = New-Item -ItemType Directory -Path "$root/other"
@@ -77,6 +103,11 @@ try {
     } finally { $module.Dispose() }
     Invoke-Check apply Applied
     Invoke-Check check Applied
+    $engineLock = [IO.File]::Open("$root/Build.version", 'CreateNew', 'ReadWrite', 'None')
+    try {
+        Invoke-Check check-restore Applied $root
+        Assert-Pair $patched $debug
+    } finally { $engineLock.Dispose() }
     Invoke-Check check AppliedChanged $root
     Invoke-Check apply AppliedChanged $root
     Assert-Pair $patched $debug
@@ -85,6 +116,7 @@ try {
     Assert-Pair $patched $debug
     Set-Content -LiteralPath $manifest -Value $json
     Add-Content -LiteralPath "$backup/Puppeteer.dll" -Value 'corrupt'
+    Invoke-Check check-restore InvalidBackup
     Invoke-Check restore InvalidBackup
     Assert-Pair $patched $debug
     Copy-Item -LiteralPath "$OriginalDirectory/Puppeteer.dll" -Destination "$backup/Puppeteer.dll" -Force
@@ -93,6 +125,7 @@ try {
     Invoke-Check apply Applied
     Assert-Pair $patched $debug
     Copy-Item -LiteralPath "$OriginalDirectory/Puppeteer.dll" -Destination $dll -Force
+    Invoke-Check check-restore Interrupted
     Invoke-Check check Interrupted
     Invoke-Check restore Restored
     Assert-Pair $original $symbols
