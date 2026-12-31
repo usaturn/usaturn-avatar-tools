@@ -21,6 +21,9 @@ PACKAGE = TOOLS.parent / "Packages" / "com.usaturn.avatar-tools"
 SLEEVE = TOOLS / "ResoniteSleevePackageTool"
 HELPER = "Editor/Resonite/ResoniteSleevePackageTool.bytes"
 HELPER_META = SLEEVE / (Path(HELPER).name + ".meta")
+PATCHER = "Editor/Resonite/ResonitePuppeteerPatcher.bytes"
+PATCHER_META = TOOLS / "ResonitePuppeteerPatcher" / (Path(PATCHER).name + ".meta")
+HELPERS = {HELPER: HELPER_META, PATCHER: PATCHER_META}
 RELEASES = "https://github.com/usaturn/usaturn-avatar-tools/releases"
 LISTING_URL = "https://usaturn.github.io/vpm/index.json"
 LISTING_ID = "com.usaturn.vpm"
@@ -63,7 +66,7 @@ def package_files(package: Path) -> dict[str, bytes]:
     for path in package.rglob("*"):
         relative = path.relative_to(package)
         name = relative.as_posix()
-        if path.is_symlink() or path.is_junction() or path.name.startswith(".") or name == HELPER + ".meta":
+        if path.is_symlink() or path.is_junction() or path.name.startswith(".") or name.removesuffix(".meta") in HELPERS:
             raise ValueError(f"配布対象外のファイルです: {name}")
         if path.is_dir():
             assets.add(name)
@@ -81,8 +84,9 @@ def package_files(package: Path) -> dict[str, bytes]:
         raise ValueError(f"配布に必要なファイルまたはフォルダーがありません: {sorted(missing)}")
     if files["LICENSE.md"] != (TOOLS.parent / "LICENSE").read_bytes():
         raise ValueError("リポジトリとパッケージのライセンスが異なります。")
-    assets.add(HELPER)
-    files[HELPER + ".meta"] = HELPER_META.read_bytes()
+    for name, meta in HELPERS.items():
+        assets.add(name)
+        files[name + ".meta"] = meta.read_bytes()
     metadata = {name.removesuffix(".meta") for name in files if name.endswith(".meta")}
     if assets != metadata:
         raise ValueError(f"アセットと .meta が対応していません: {sorted(assets ^ metadata)}")
@@ -103,7 +107,7 @@ def read_manifest(package: Path, files: dict[str, bytes]) -> Manifest:
     return manifest
 
 
-def compile_helper(engine: Path, output: Path) -> None:
+def compile_helper(engine: Path, output: Path, patcher: Path) -> None:
     subprocess.run(
         [
             "powershell.exe" if os.name == "nt" else "pwsh",
@@ -115,6 +119,8 @@ def compile_helper(engine: Path, output: Path) -> None:
             str(engine.resolve(strict=True)),
             "-OutputPath",
             str(output),
+            "-PatcherOutputPath",
+            str(patcher),
         ],
         check=True,
     )
@@ -149,11 +155,12 @@ def build(package: Path, engine: Path, previous: Path | None, destination: Path)
             raise ValueError(f"一覧とマニフェストのバージョンが異なります: {version}")
 
     with TemporaryDirectory() as directory:
-        helper = Path(directory) / Path(HELPER).name
-        compile_helper(engine, helper)
-        files[HELPER] = helper.read_bytes()
-        if not files[HELPER]:
-            raise ValueError("ビルドしたヘルパーが空です。")
+        outputs = {name: Path(directory) / Path(name).name for name in HELPERS}
+        compile_helper(engine, outputs[HELPER], outputs[PATCHER])
+        for name, path in outputs.items():
+            files[name] = path.read_bytes()
+            if not files[name]:
+                raise ValueError(f"ビルドしたヘルパーが空です。{name}")
 
     destination.mkdir(parents=True, exist_ok=True)
     archive = destination / manifest.filename

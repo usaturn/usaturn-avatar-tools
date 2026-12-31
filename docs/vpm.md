@@ -22,7 +22,7 @@ uv run --no-project --python 3.14 --with pytest --with "pydantic>=2.12,<3" pytho
 ## 配布ファイルを作る
 
 1. [package.json](../Packages/com.usaturn.avatar-tools/package.json) の `version` と `url`、[変更履歴](../Packages/com.usaturn.avatar-tools/CHANGELOG.md) を更新します。タグは `v<version>`、ZIP 名は `com.usaturn.avatar-tools-<version>.zip` です。画面のバージョン表示には Unity のパッケージ情報を使います。
-2. Windows で [袖の重力補正ツールのビルド環境](../tools/ResoniteSleevePackageTool/README.md) を用意します。PowerShell で次の変数を実際のインストール先に合わせます。
+2. Windows で [袖の重力補正ツールのビルド環境](../tools/ResoniteSleevePackageTool/README.md) を用意し、[Puppeteer 互換修正ツール](../tools/ResonitePuppeteerPatcher/README.md) のビルドに使う Resonite 2026.12.24.1224 と .NET 11 ランタイムを確認します。PowerShell で次の変数を実際のインストール先に合わせます。
 
    ```powershell
    $resonite = 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
@@ -40,7 +40,7 @@ uv run --no-project --python 3.14 --with pytest --with "pydantic>=2.12,<3" pytho
 
    一覧の取得に失敗した場合は作業を中断します。`--initial` は空の一覧からのローカル検証用です。公開済みの一覧を置き換える用途には使わないでください。
 
-4. 成功すると `dist/` に ZIP と `index.json` が生成されます。ZIP の直下に `package.json` があり、`Editor/Resonite/` に再ビルドした `.bytes` と対応する `.meta` があります。ZIP の SHA-256 は一覧の `zipSHA256` に入ります。ビルド処理はファイルを公開しません。
+4. 成功すると `dist/` に ZIP と `index.json` が生成されます。ZIP の直下に `package.json` があり、`Editor/Resonite/` に再ビルドした袖の補正用と Puppeteer 互換修正用の 2 つの `.bytes` と対応する `.meta` があります。ZIP の SHA-256 は一覧の `zipSHA256` に入ります。ビルド処理はファイルを公開しません。
 
 ## 公開前後の確認
 

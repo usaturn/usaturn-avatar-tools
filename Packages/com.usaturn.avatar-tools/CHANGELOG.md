@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 1.7.0
+
+- Resonite support 0.0.49 と Resonite 2026.12.24.1224 の組み合わせで発生するブレンドシェイプ変換エラーの診断、手動の互換修正、元の DLL と PDB への復元を追加。
+- 既存の袖の重力補正を **Tools → Usaturn Avatar Tools → Resonite** からも操作できるように変更。
+
 ## 1.6.0（初回 VPM 版）
 
 - 公開名を Usaturn Avatar Tools とし、パッケージ ID を `com.usaturn.avatar-tools` に設定。

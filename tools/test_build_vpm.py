@@ -14,10 +14,12 @@ def test_release_bundles_fresh_helper_and_preserves_previous_versions(
     # 実行ファイルを実行せず、ビルド直後の出力だけが ZIP に入ることを確認する。
     built = []
 
-    def compile_helper(engine: Path, output: Path) -> None:
+    def compile_helper(engine: Path, output: Path, patcher: Path) -> None:
         assert not output.exists()
         built.append(f"build {len(built)}".encode())
         output.write_bytes(built[-1])
+        assert not patcher.exists()
+        patcher.write_bytes(b"patch " + built[-1])
 
     monkeypatch.setattr(build_vpm, "compile_helper", compile_helper)
     package = tmp_path / build_vpm.PACKAGE.name
@@ -49,9 +51,12 @@ def test_release_bundles_fresh_helper_and_preserves_previous_versions(
         assert json.loads(package_zip.read("package.json")) == latest == manifest
         assert package_zip.read(build_vpm.HELPER) == built[1]
         assert package_zip.read(build_vpm.HELPER + ".meta") == build_vpm.HELPER_META.read_bytes()
+        patcher = "Editor/Resonite/ResonitePuppeteerPatcher.bytes"
+        assert package_zip.read(patcher) == b"patch " + built[1]
+        assert package_zip.read(patcher + ".meta") == build_vpm.PATCHER_META.read_bytes()
         assert set(package_zip.namelist()) == {
             path.relative_to(package).as_posix() for path in package.rglob("*") if path.is_file()
-        } | {build_vpm.HELPER, build_vpm.HELPER + ".meta"}
+        } | {build_vpm.HELPER, build_vpm.HELPER + ".meta", patcher, patcher + ".meta"}
 
 
 def test_rejects_local_files_before_packaging(tmp_path: Path) -> None:
