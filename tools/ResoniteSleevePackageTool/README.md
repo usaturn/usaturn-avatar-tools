@@ -12,6 +12,6 @@ Windows の Steam 版 Resonite からデータの読み書きに使うライブ�
 
 ## 配布用のビルド
 
-Windows に uv、Windows PowerShell、.NET SDK、Resonite を用意する。`Build.ps1` は Resonite の `Renderite.Host.runtimeconfig.json` に記載された `Microsoft.NETCore.App` と同じバージョンのランタイムを使用する。`dotnet --list-runtimes` と `dotnet --list-sdks` でインストール状況を確認できる。
+Windows に uv、Windows PowerShell、.NET SDK、Resonite を用意する。`Build.ps1` は Resonite の `Renderite.Host.runtimeconfig.json` に記載された `Microsoft.NETCore.App` とメジャー・マイナーが一致し、指定されたパッチ版以上のランタイムを使用する。`dotnet --list-runtimes` と `dotnet --list-sdks` でインストール状況を確認できる。Linux でも `pwsh`、.NET SDK、同じ Resonite の DLL と設定ファイルを用意すれば ZIP を作成できる。Unity からの起動と補正の確認には Windows を使う。
 
 [VPM 配布手順](../../docs/vpm.md#配布ファイルを作る)で [build_vpm.py](../build_vpm.py) を実行すると、[Build.ps1](Build.ps1) がローカルの `Elements.Core.dll` を参照して一時フォルダーにヘルパーをコンパイルする。生成したファイルと [元の GUID を持つ .meta](ResoniteSleevePackageTool.bytes.meta) を ZIP に追加する。Resonite の DLL やランタイムは同梱しない。ソースから直接導入した場合はヘルパーがないため、ビルド後の処理は登録されない。

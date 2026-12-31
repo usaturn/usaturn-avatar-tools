@@ -7,6 +7,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -21,7 +22,8 @@ SLEEVE = TOOLS / "ResoniteSleevePackageTool"
 HELPER = "Editor/Resonite/ResoniteSleevePackageTool.bytes"
 HELPER_META = SLEEVE / (Path(HELPER).name + ".meta")
 RELEASES = "https://github.com/usaturn/usaturn-avatar-tools/releases"
-LISTING_URL = f"{RELEASES}/latest/download/index.json"
+LISTING_URL = "https://usaturn.github.io/vpm/index.json"
+LISTING_ID = "com.usaturn.vpm"
 
 
 class Author(BaseModel):
@@ -104,7 +106,7 @@ def read_manifest(package: Path, files: dict[str, bytes]) -> Manifest:
 def compile_helper(engine: Path, output: Path) -> None:
     subprocess.run(
         [
-            "powershell.exe",
+            "powershell.exe" if os.name == "nt" else "pwsh",
             "-NoProfile",
             "-NonInteractive",
             "-File",
@@ -121,20 +123,30 @@ def compile_helper(engine: Path, output: Path) -> None:
 def build(package: Path, engine: Path, previous: Path | None, destination: Path) -> Path:
     files = package_files(package)
     manifest = read_manifest(package, files)
-    listing_id = f"{manifest.name}.listing"
-    versions = {}
-    if previous is not None:
+    if previous is None:
+        listing = {
+            "name": "Usaturn VPM",
+            "author": manifest.author.name,
+            "id": LISTING_ID,
+            "url": LISTING_URL,
+            "packages": {},
+        }
+    else:
         listing = json.loads(previous.read_bytes())
-        if listing["id"] != listing_id or listing["url"] != LISTING_URL or set(listing["packages"]) != {manifest.name}:
+        if listing["id"] != LISTING_ID or listing["url"] != LISTING_URL:
             raise ValueError("別のリポジトリの一覧です。")
-        versions = listing["packages"][manifest.name]["versions"]
-        if not versions or manifest.version in versions:
-            raise ValueError("過去のバージョンが空か、同じバージョンが登録済みです。")
-        for version, data in versions.items():
-            released = ReleasedManifest.model_validate(data)
-            released.validate_release(package)
-            if version != released.version:
-                raise ValueError(f"一覧とマニフェストのバージョンが異なります: {version}")
+
+    packages = listing["packages"]
+    if not isinstance(packages, dict):
+        raise ValueError("VPM 一覧の packages はオブジェクトである必要があります。")
+    versions = packages.setdefault(manifest.name, {"versions": {}})["versions"]
+    if manifest.version in versions:
+        raise ValueError("同じバージョンが登録済みです。")
+    for version, data in versions.items():
+        released = ReleasedManifest.model_validate(data)
+        released.validate_release(package)
+        if version != released.version:
+            raise ValueError(f"一覧とマニフェストのバージョンが異なります: {version}")
 
     with TemporaryDirectory() as directory:
         helper = Path(directory) / Path(HELPER).name
@@ -152,13 +164,6 @@ def build(package: Path, engine: Path, previous: Path | None, destination: Path)
     versions[manifest.version] = {
         **manifest.model_dump(),
         "zipSHA256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-    }
-    listing = {
-        "name": manifest.displayName,
-        "author": manifest.author.name,
-        "id": listing_id,
-        "url": LISTING_URL,
-        "packages": {manifest.name: {"versions": versions}},
     }
     index = destination / "index.json"
     index.write_text(json.dumps(listing, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

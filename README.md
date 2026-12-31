@@ -17,10 +17,10 @@ Unity 2022.3 向けのアバター制作ツール集です。複数の `.unitypa
 
 ### VRChat Creator Companion（VCC）から導入する
 
-初回リリースの公開後、次の URL を VCC に登録できます。
+初回リリースの公開後は、[Usaturn VPM](https://usaturn.github.io/vpm/) の **VCC に追加** を押すか、次の URL を手動で登録します。
 
 ```text
-https://github.com/usaturn/usaturn-avatar-tools/releases/latest/download/index.json
+https://usaturn.github.io/vpm/index.json
 ```
 
 1. VCC の **Settings → Packages → Add Repository** で URL を貼り付け、**Add** を押します。
