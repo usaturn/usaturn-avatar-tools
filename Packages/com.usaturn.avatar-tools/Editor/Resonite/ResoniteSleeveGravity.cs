@@ -16,7 +16,7 @@ namespace Usaturn.EditorTools.Resonite
     {
         private const string MenuPath = "Tools/Resonite/長い袖に重力を適用";
         private const string Preference = "Usaturn.Resonite.SleeveGravity";
-        private const string ControllerName = "nadena.dev.ndmf.platform.resonite.BuildController, nadena.dev.modular-avatar.resonite.editor";
+        internal const string ControllerName = "nadena.dev.ndmf.platform.resonite.BuildController, nadena.dev.modular-avatar.resonite.editor";
         private static readonly string HelperPath = GetHelperPath();
         private static string lastPackage;
         private static DateTime lastWriteTime;
@@ -47,14 +47,20 @@ namespace Usaturn.EditorTools.Resonite
             }));
         }
 
+        private const string SleeveMenu = PuppeteerCompatibility.MenuRoot + "長い袖に重力を適用";
+
+        [MenuItem(SleeveMenu)]
         [MenuItem(MenuPath)]
         private static void Toggle() => EditorPrefs.SetBool(Preference, !EditorPrefs.GetBool(Preference, true));
 
+        [MenuItem(SleeveMenu, true)]
         [MenuItem(MenuPath, true)]
         private static bool ValidateToggle()
         {
             var available = File.Exists(HelperPath);
-            Menu.SetChecked(MenuPath, available && EditorPrefs.GetBool(Preference, true));
+            var enabled = available && EditorPrefs.GetBool(Preference, true);
+            Menu.SetChecked(SleeveMenu, enabled);
+            Menu.SetChecked(MenuPath, enabled);
             return available;
         }
 
@@ -138,7 +144,7 @@ namespace Usaturn.EditorTools.Resonite
             => !string.IsNullOrWhiteSpace(path) && File.Exists(Path.Combine(path, "Elements.Core.dll")) &&
                 File.Exists(Path.Combine(path, "Renderite.Host.runtimeconfig.json"));
 
-        private static string FindDotnet()
+        internal static string FindDotnet()
         {
             var root = Environment.GetEnvironmentVariable("DOTNET_ROOT");
             if (!string.IsNullOrEmpty(root) && File.Exists(Path.Combine(root, "dotnet.exe"))) return Path.Combine(root, "dotnet.exe");

@@ -49,5 +49,6 @@ Thumbs.db
 *.exe
 *.bytes
 /Packages/com.usaturn.avatar-tools/Editor/Resonite/ResoniteSleevePackageTool.bytes.meta
+/Packages/com.usaturn.avatar-tools/Editor/Resonite/ResonitePuppeteerPatcher.bytes.meta
 avatars.json
 avatar_data_*.json

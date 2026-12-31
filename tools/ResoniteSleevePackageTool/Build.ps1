@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$ResoniteDirectory,
-    [Parameter(Mandatory)][string]$OutputPath
+    [Parameter(Mandatory)][string]$OutputPath,
+    [string]$PatcherOutputPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,3 +30,12 @@ $references = Get-ChildItem -LiteralPath $runtime -Filter '*.dll' | Where-Object
 & $dotnet exec $compiler /nologo /target:exe /nostdlib /optimize+ /deterministic+ @references `
     ('/r:' + (Join-Path $engine 'Elements.Core.dll')) ('/out:' + $OutputPath) (Join-Path $PSScriptRoot 'Program.cs')
 if ($LASTEXITCODE) { throw "Helper compilation failed ($LASTEXITCODE)." }
+
+if ($PatcherOutputPath) {
+    if ($required.Major -ne 11) { throw 'The Puppeteer helper requires the Resonite .NET 11 runtime.' }
+    $sources = Join-Path $PSScriptRoot '../ResonitePuppeteerPatcher'
+    & $dotnet exec $compiler /nologo /target:exe /nostdlib /optimize+ /deterministic+ @references `
+        ('/r:' + (Join-Path $engine 'Mono.Cecil.dll')) ('/out:' + $PatcherOutputPath) `
+        (Join-Path $sources 'Program.cs') (Join-Path $sources 'BlendShapePatch.cs')
+    if ($LASTEXITCODE) { throw "Puppeteer helper compilation failed ($LASTEXITCODE)." }
+}

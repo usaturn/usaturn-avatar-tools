@@ -24,6 +24,22 @@ lilToon、Modular Avatar、Modular Avatar の Resonite support、NDMF 1.15.1 以
 2. 検出されたマテリアルと適用箇所を確認し、**設定を登録** を押します。設定は対象のシーンオブジェクトに保存されます。
 3. NDMF Console で **Resonite** を選び、ビルドします。登録した箇所のマテリアルをビルド用に複製して変換します。
 
+## Puppeteer の互換修正
+
+Resonite 向けの変換中に `MissingMethodException` で `MeshX.AddBlendShape` が見つからない場合の[非公式の暫定対応](https://github.com/bdunderscore/modular-avatar-resonite/issues/251)です。公式の対応版がある場合はそちらを優先してください。
+
+対象は配布版の Windows 版 Unity 2022.3.22f1、Modular Avatar の Resonite support 0.0.49、Steam 版 Resonite 2026.12.24.1224 の組み合わせです。.NET 11 ランタイムが必要です。Resonite support をプロジェクトの `Packages` 直下に導入してください。共有キャッシュやリンク先は変更しません。
+
+診断と適用には、Resonite support の Launcher が Steam の登録情報から選ぶインストール先を使います。袖の補正用の `USATURN_RESONITE_PATH` は使いません。復元には Resonite 本体は不要です。
+
+1. **Tools → Usaturn Avatar Tools → Resonite → 互換性をチェック** で状態を確認します。Unity の起動時も自動で診断します。自動で修正を適用することはありません。
+2. 修正が必要と表示されたら、ビルドとパッケージの更新を止めて **Puppeteer 互換修正を適用** を選びます。確認後、このプロジェクトの `Packages/nadena.dev.modular-avatar.resonite/ResoPuppet~` にある `Puppeteer.dll` と `Puppeteer.pdb` を置き換えます。Steam 側のファイルは変更しません。
+3. 通常どおり Resonite 向けにビルドします。適用済みの状態で再度修正する必要はありません。
+
+**Resonite support の更新前や Usaturn Avatar Tools の削除前に、同じメニューの「Puppeteer を元に戻す」を実行してください。** 元のファイルはプロジェクト内の `UserSettings/Usaturn/Puppeteer/0.0.49` に保存されます。ツールを削除しても自動では元に戻りません。VCC や ALCOM で更新・再インストールした場合は状態を再確認してください。更新されたファイルに旧版のバックアップを上書きしないでください。
+
+以前の手動修正版は二重適用を防ぐため検出だけを行います。元に戻す場合は手動修正時のバックアップを使うか、Resonite support を再インストールしてください。
+
 ## 長い袖に重力を適用する
 
 配布版の Windows 専用機能です。Resonite support、ローカルの Resonite、Resonite に対応した .NET ランタイムが必要です。自動検出に失敗する場合は、環境変数 `USATURN_RESONITE_PATH` に Resonite のインストール先を指定します。
