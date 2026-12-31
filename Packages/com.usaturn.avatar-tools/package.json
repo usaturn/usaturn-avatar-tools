@@ -1,0 +1,24 @@
+{
+  "name": "com.usaturn.avatar-tools",
+  "displayName": "Usaturn Avatar Tools",
+  "version": "1.6.0",
+  "unity": "2022.3",
+  "license": "MIT",
+  "licensesUrl": "https://github.com/usaturn/usaturn-avatar-tools/blob/main/LICENSE",
+  "description": "Unity でのアバター制作を支援するツール集。UnityPackage の一括インポート、もちふぃった～相性チェック、Resonite 向けの発色と袖の重力の調整に対応します。",
+  "author": {
+    "name": "usaturn",
+    "email": "1503215+usaturn@users.noreply.github.com",
+    "url": "https://github.com/usaturn"
+  },
+  "url": "https://github.com/usaturn/usaturn-avatar-tools/releases/download/v1.6.0/com.usaturn.avatar-tools-1.6.0.zip",
+  "documentationUrl": "https://github.com/usaturn/usaturn-avatar-tools#readme",
+  "changelogUrl": "https://github.com/usaturn/usaturn-avatar-tools/blob/main/Packages/com.usaturn.avatar-tools/CHANGELOG.md",
+  "keywords": [
+    "avatar",
+    "vrchat",
+    "resonite",
+    "editor"
+  ],
+  "vpmDependencies": {}
+}

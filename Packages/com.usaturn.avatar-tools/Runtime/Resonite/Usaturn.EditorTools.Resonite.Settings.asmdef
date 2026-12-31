@@ -1,0 +1,10 @@
+{
+    "name": "Usaturn.EditorTools.Resonite.Settings",
+    "versionDefines": [
+        {
+            "name": "com.vrchat.base",
+            "expression": "",
+            "define": "USATURN_VRCSDK"
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    "name": "Usaturn.EditorTools",
+    "references": [
+        "Usaturn.EditorTools.Resonite.Settings"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "versionDefines": [
+        {
+            "name": "nadena.dev.ndmf",
+            "expression": "[1.15.1,2.0.0)",
+            "define": "USATURN_RESONITE_NDMF"
+        },
+        {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "",
+            "define": "USATURN_MODULAR_AVATAR"
+        },
+        {
+            "name": "nadena.dev.modular-avatar.resonite",
+            "expression": "",
+            "define": "USATURN_RESONITE_SUPPORT"
+        },
+        {
+            "name": "jp.lilxyzw.liltoon",
+            "expression": "",
+            "define": "USATURN_LILTOON"
+        }
+    ]
+}
