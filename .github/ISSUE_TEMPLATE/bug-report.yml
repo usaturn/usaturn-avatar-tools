@@ -1,0 +1,38 @@
+name: 不具合の報告
+description: 導入やツールの操作中に起きた問題を報告します。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        この報告は公開されます。購入したアバターや衣装、認証情報は添付せず、ログや画像に含まれる個人名・ローカルパスを隠してください。
+  - type: dropdown
+    id: feature
+    attributes:
+      label: 問題が起きた箇所
+      options:
+        - VPM からの導入・更新
+        - UnityPackage 一括インポート
+        - もちふぃった～相性チェッカー
+        - Resonite の発色設定
+        - 長い袖の重力補正
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 動作環境
+      description: OS、Unity、Usaturn Avatar Tools のバージョンと導入方法を記載してください。連携機能の場合は関連パッケージのバージョンもお願いします。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順、期待した結果、実際の結果
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 関連するエラーや警告
+      render: text

@@ -28,27 +28,36 @@ uv run --no-project --python 3.14 --with pytest --with "pydantic>=2.12,<3" pytho
    $resonite = 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
    ```
 
-3. **初回だけ**次のコマンドを実行します。
+3. [Usaturn VPM](https://github.com/usaturn/vpm) の最新の `main` にある `docs/index.json` を使います。最初のリリースでも空の一覧を読み込みます。指定したファイルが最新かを確認し、他のツールと公開済みのバージョンを残します。
 
    ```powershell
-   uv run tools/build_vpm.py --initial --resonite-directory "$resonite"
-   ```
-
-   **2 回目以降**は、直前の正式リリースの `index.json` を取得し、過去のバージョンを引き継ぎます。取得に失敗した場合は作業を中断してください。
-
-   ```powershell
-   $url = 'https://github.com/usaturn/usaturn-avatar-tools/releases/latest/download/index.json'
    $previous = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + '.json')
+   $url = 'https://raw.githubusercontent.com/usaturn/vpm/main/docs/index.json'
    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $previous -ErrorAction Stop
    uv run tools/build_vpm.py --previous "$previous" --resonite-directory "$resonite"
+   if ($LASTEXITCODE) { throw 'VPM build failed' }
    ```
+
+   一覧の取得に失敗した場合は作業を中断します。`--initial` は空の一覧からのローカル検証用です。公開済みの一覧を置き換える用途には使わないでください。
 
 4. 成功すると `dist/` に ZIP と `index.json` が生成されます。ZIP の直下に `package.json` があり、`Editor/Resonite/` に再ビルドした `.bytes` と対応する `.meta` があります。ZIP の SHA-256 は一覧の `zipSHA256` に入ります。ビルド処理はファイルを公開しません。
 
 ## 公開前後の確認
 
-- ZIP を空のフォルダーへ展開し、VCC の **Settings → Packages → User Packages** でローカルパッケージを登録します。Unity 2022.3 の検証用プロジェクトで、Resonite 連携なしでの一括インポートと相性チェック、連携ありでの発色と袖の補正を確認します。袖の補正はオン・オフ両方でビルドし、出力の違いを確認してください。
-- GitHub Releases で対象のタグの下書きを作り、今回の ZIP と `index.json` を添付します。ファイル名と配布 URL を照合し、正式版として最新リリースに設定して公開します。過去の ZIP は残します。
-- ローカルの登録を外してから、[VCC の登録手順](../README.md#インストール)で一覧を取得し、新規導入と旧バージョンからの更新を確認します。
+1. ZIP を空のフォルダーへ展開し、VCC の **Settings → Packages → User Packages** でローカルパッケージを登録します。[実機での確認と画面の撮影](#実機での確認と画面の撮影)を行います。
+2. GitHub Releases で対象のタグの下書きを作り、確認した ZIP を添付します。正式版の公開後、`package.json` の URL からその ZIP をダウンロードして、配布ファイルとハッシュを照合します。過去の ZIP は残します。
+3. `usaturn/vpm` の最新の `docs/index.json` と手順 3 の入力を比較し、差があれば最新の一覧に今回のバージョンだけを追加します。差がなければ `dist/index.json` をそのまま使えます。リリースした ZIP を再ビルドせずに一覧を検証し、PR で反映します。
+4. GitHub Pages で `https://usaturn.github.io/vpm/index.json` に反映されたことを確認します。ローカルの登録を外してから、[VCC の登録手順](../README.md#インストール)で新規導入と、旧版がある場合は更新を確認します。
+
+## 実機での確認と画面の撮影
+
+Windows で Unity 2022.3 の検証用プロジェクトを使い、Unity と各パッケージのバージョンを記録します。撮影には公開できるアセットを使い、ユーザー名とローカルのパスを隠してください。
+
+| 機能 | 操作と期待する結果 | 紹介画像のファイル名 |
+| --- | --- | --- |
+| 一括インポート | Resonite 連携なしで安全なテスト用ファイルを 2 件ドロップし、処理後に追加されたアセットを結果画面と照合 | `import-result.png` |
+| 相性チェック | 2 体の素体を登録して比較し、計測値と総当たり表を確認 | `body-comparison.png` |
+| 発色 | 連携パッケージを入れ、登録の有無で同じモデルをビルド。Resonite の同じ照明と視点で比較し、Unity の元マテリアルも確認 | `color-before.png` と `color-after.png` |
+| 袖の補正 | 長い袖でオフ・オンの順にビルドし、適用ログと同じ腕の姿勢での袖の落ち方を比較。対象外の衣装も確認 | `sleeve-before.png` と `sleeve-after.png` |
 
 [VRChat のパッケージ仕様](https://vcc.docs.vrchat.com/vpm/packages/) · [VPM 一覧の形式](https://vcc.docs.vrchat.com/vpm/repos/) · [一覧の公開](https://vcc.docs.vrchat.com/guides/create-listing/) · [GitHub Releases のダウンロード URL](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)
